@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who presents today?</title>
+<link rel="stylesheet" href="wheel.css">
+</head>
+<body>
+<h1>Who presents today?</h1>
+<div class="sub">Click the wheel or press Space</div>
+<div class="wheel-box">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="pointer"></div>
+  <div class="hub" id="hub">SPIN</div>
+</div>
+<div class="winner" id="winner"></div>
+<script type="module">
+import { createWheel, randomSpin } from './wheel.js';
+const wheel = createWheel({ onSpinRequest: () => wheel.play(randomSpin()) });
+</script>
+</body>
+</html>

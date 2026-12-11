@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who presents today?</title>
+<style>
+  body{margin:0;padding:20px;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;color:#1f1f1f}
+  h1{font-size:18px;margin:0 0 8px}
+  p{font-size:14px;color:#5f6368;margin:0 0 16px}
+  button{font:inherit;font-weight:600;background:#0b57d0;color:#fff;border:0;border-radius:20px;padding:10px 20px;cursor:pointer}
+  button:disabled{opacity:.5;cursor:default}
+  #status{margin-top:12px;font-size:13px;color:#5f6368}
+</style>
+</head>
+<body>
+<h1>Who presents today?</h1>
+<p>Opens the wheel on the main stage for everyone in the call. Anyone can spin it, and all participants see the same result.</p>
+<button id="start" disabled>Open wheel for everyone</button>
+<div id="status"></div>
+<script type="module">
+import { meet } from './vendor/meet.addons.mjs';
+import { CLOUD_PROJECT_NUMBER } from './config.js';
+
+const btn = document.getElementById('start'), status = document.getElementById('status');
+try {
+  const session = await meet.addon.createAddonSession({ cloudProjectNumber: CLOUD_PROJECT_NUMBER });
+  const client = await session.createSidePanelClient();
+  btn.disabled = false;
+  btn.onclick = async () => {
+    btn.disabled = true;
+    try {
+      await client.startActivity({ mainStageUrl: new URL('mainstage.html', location.href).href });
+      status.textContent = 'Wheel is open on the main stage.';
+    } catch (e) {
+      status.textContent = 'Could not start: ' + (e.message || e);
+      btn.disabled = false;
+    }
+  };
+} catch (e) {
+  status.textContent = 'This page only works inside Google Meet.';
+}
+</script>
+</body>
+</html>

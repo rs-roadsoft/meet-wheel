@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who presents today?</title>
+<link rel="stylesheet" href="wheel.css">
+</head>
+<body>
+<h1>Who presents today?</h1>
+<div class="sub">Anyone can click the wheel or press Space — everyone sees the same spin</div>
+<div class="wheel-box">
+  <canvas id="c" width="1000" height="1000"></canvas>
+  <div class="pointer"></div>
+  <div class="hub" id="hub">SPIN</div>
+</div>
+<div class="winner" id="winner"></div>
+<script type="module">
+import { meet } from './vendor/meet.addons.mjs';
+import { CLOUD_PROJECT_NUMBER } from './config.js';
+import { createWheel, randomSpin } from './wheel.js';
+
+const enc = new TextEncoder(), dec = new TextDecoder();
+let coDoing = null, lastId = null;
+
+const wheel = createWheel({
+  onSpinRequest() {
+    const s = randomSpin();
+    lastId = s.id;
+    wheel.play(s);
+    coDoing?.broadcastStateUpdate({ bytes: enc.encode(JSON.stringify(s)) });
+  },
+});
+
+try {
+  const session = await meet.addon.createAddonSession({ cloudProjectNumber: CLOUD_PROJECT_NUMBER });
+  await session.createMainStageClient();
+  coDoing = await session.createCoDoingClient({
+    activityTitle: 'Who presents today?',
+    onCoDoingStateChanged({ bytes }) {
+      const s = JSON.parse(dec.decode(bytes));
+      if (s.id === lastId) return;
+      lastId = s.id;
+      // Fresh spin: animate. Old state delivered to a late joiner: just show the result.
+      wheel.play(s, Math.abs(Date.now() - s.at) < 15000);
+    },
+  });
+} catch (e) {
+  console.warn('Not running inside Meet, spins stay local.', e);
+}
+</script>
+</body>
+</html>

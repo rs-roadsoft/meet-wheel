@@ -1,0 +1,11 @@
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:#0f1115;color:#e8eaf0;min-height:100vh;display:flex;flex-direction:column;align-items:center;padding:24px}
+h1{margin:0 0 4px;font-size:24px}
+.sub{color:#8b93a5;font-size:13px;margin-bottom:18px}
+.wheel-box{position:relative;width:min(560px,90vw,calc(100vh - 220px));aspect-ratio:1}
+canvas{width:100%;height:100%;display:block;cursor:pointer}
+.pointer{position:absolute;top:50%;right:-6px;transform:translateY(-50%);border-top:16px solid transparent;border-bottom:16px solid transparent;border-right:30px solid #ffcc33;filter:drop-shadow(0 2px 4px #0008)}
+.hub{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:16%;aspect-ratio:1;border-radius:50%;background:#171a21;border:3px solid #ffcc33;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:pointer;user-select:none}
+.winner{margin-top:20px;text-align:center;min-height:70px}
+.winner .lbl{color:#8b93a5;font-size:13px}
+.winner .name{font-size:38px;font-weight:800;color:#ffcc33}
