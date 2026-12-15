@@ -7,9 +7,14 @@
     "meet": {
       "web": {
         "sidePanelUri": "https://rs-roadsoft.github.io/meet-wheel/sidepanel.html",
-        "addOnOrigins": ["https://rs-roadsoft.github.io"],
+        "addOnOrigins": [
+          "https://rs-roadsoft.github.io"
+        ],
         "logoUrl": "https://rs-roadsoft.github.io/meet-wheel/logo.png",
-        "darkModeLogoUrl": "https://rs-roadsoft.github.io/meet-wheel/logo.png"
+        "darkModeLogoUrl": "https://rs-roadsoft.github.io/meet-wheel/logo.png",
+        "mainStageUri": "https://rs-roadsoft.github.io/meet-wheel/mainstage.html",
+        "supportsCollaboration": true,
+        "supportsScreenSharing": true
       }
     }
   }
