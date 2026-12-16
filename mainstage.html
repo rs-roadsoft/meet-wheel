@@ -18,48 +18,51 @@
 <div id="dbg" style="position:fixed;bottom:6px;left:8px;font:11px monospace;opacity:.55;color:#aaa"></div>
 <script type="module">
 import { meet } from './vendor/meet.addons.mjs';
-import { CLOUD_PROJECT_NUMBER } from './config.js';
+import { CLOUD_PROJECT_NUMBER, SYNC_DB_URL } from './config.js';
 import { createWheel, randomSpin } from './wheel.js';
 
-const enc = new TextEncoder(), dec = new TextDecoder();
-let coDoing = null, lastId = null, sent = 0, recv = 0, dbgState = 'init';
+// Spins are synced through a Firebase Realtime Database record per meeting
+// (Meet's own co-doing channel is not available to this add-on).
+let room = null, lastId = null, sent = 0, recv = 0, dbgState = 'init';
 const dbgEl = document.getElementById('dbg');
 const dbg = (st) => { if (st) dbgState = st; dbgEl.textContent = `sync: ${dbgState} · sent ${sent} · recv ${recv}`; };
 dbg();
-window.addEventListener('error', e => dbg('err: ' + e.message));
-window.addEventListener('unhandledrejection', e => dbg('rej: ' + (e.reason?.message || e.reason)));
 
 const wheel = createWheel({
   onSpinRequest() {
     const s = randomSpin();
     lastId = s.id;
     wheel.play(s);
-    try { coDoing?.broadcastStateUpdate({ bytes: enc.encode(JSON.stringify(s)) }); if (coDoing) sent++; dbg(); }
-    catch (e) { dbg('send err: ' + (e.message || e)); }
+    if (!room) return;
+    fetch(`${SYNC_DB_URL}/spins/${room}.json`, { method: 'PUT', body: JSON.stringify(s) })
+      .then(r => { if (!r.ok) throw new Error('HTTP ' + r.status); sent++; dbg(); })
+      .catch(e => dbg('send err: ' + e.message));
   },
 });
 
-let step = 'session';
+function apply(s) {
+  if (!s || !s.id || s.id === lastId) return;
+  lastId = s.id;
+  recv++; dbg();
+  // Fresh spin: animate. Old spin seen on joining: just show the result.
+  wheel.play(s, Math.abs(Date.now() - s.at) < 15000);
+}
+
 try {
   const session = await meet.addon.createAddonSession({ cloudProjectNumber: CLOUD_PROJECT_NUMBER });
-  step = 'mainstage';
-  await session.createMainStageClient();
-  step = 'codoing';
-  coDoing = await session.createCoDoingClient({
-    activityTitle: 'Who presents today?',
-    onCoDoingStateChanged({ bytes }) {
-      recv++; dbg();
-      const s = JSON.parse(dec.decode(bytes));
-      if (s.id === lastId) return;
-      lastId = s.id;
-      // Fresh spin: animate. Old state delivered to a late joiner: just show the result.
-      wheel.play(s, Math.abs(Date.now() - s.at) < 15000);
-    },
+  const client = await session.createMainStageClient();
+  const { meetingId } = await client.getMeetingInfo();
+  room = String(meetingId).replace(/[^A-Za-z0-9_-]/g, '_');
+  const es = new EventSource(`${SYNC_DB_URL}/spins/${room}.json`);
+  es.addEventListener('put', e => {
+    const { path, data } = JSON.parse(e.data);
+    if (path === '/') apply(data);
   });
-  dbg('connected');
+  es.onopen = () => dbg('live');
+  es.onerror = () => dbg('reconnecting');
 } catch (e) {
   console.warn('Not running inside Meet, spins stay local.', e);
-  dbg('off@' + step + ': ' + (e?.message || e));
+  dbg('local: ' + (e?.message || e));
 }
 </script>
 </body>
