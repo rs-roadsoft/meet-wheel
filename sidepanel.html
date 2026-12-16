@@ -30,7 +30,7 @@ try {
   btn.onclick = async () => {
     btn.disabled = true;
     try {
-      await client.startActivity({ mainStageUrl: new URL('mainstage.html', location.href).href });
+      await client.startActivity({ mainStageUrl: new URL('mainstage.html?v=' + Date.now(), location.href).href });
       status.textContent = 'Wheel is open on the main stage.';
     } catch (e) {
       status.textContent = 'Could not start: ' + (e.message || e);

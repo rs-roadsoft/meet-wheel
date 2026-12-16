@@ -15,20 +15,27 @@
   <div class="hub" id="hub">SPIN</div>
 </div>
 <div class="winner" id="winner"></div>
+<div id="dbg" style="position:fixed;bottom:6px;left:8px;font:11px monospace;opacity:.55;color:#aaa"></div>
 <script type="module">
 import { meet } from './vendor/meet.addons.mjs';
 import { CLOUD_PROJECT_NUMBER } from './config.js';
 import { createWheel, randomSpin } from './wheel.js';
 
 const enc = new TextEncoder(), dec = new TextDecoder();
-let coDoing = null, lastId = null;
+let coDoing = null, lastId = null, sent = 0, recv = 0, dbgState = 'init';
+const dbgEl = document.getElementById('dbg');
+const dbg = (st) => { if (st) dbgState = st; dbgEl.textContent = `sync: ${dbgState} · sent ${sent} · recv ${recv}`; };
+dbg();
+window.addEventListener('error', e => dbg('err: ' + e.message));
+window.addEventListener('unhandledrejection', e => dbg('rej: ' + (e.reason?.message || e.reason)));
 
 const wheel = createWheel({
   onSpinRequest() {
     const s = randomSpin();
     lastId = s.id;
     wheel.play(s);
-    coDoing?.broadcastStateUpdate({ bytes: enc.encode(JSON.stringify(s)) });
+    try { coDoing?.broadcastStateUpdate({ bytes: enc.encode(JSON.stringify(s)) }); if (coDoing) sent++; dbg(); }
+    catch (e) { dbg('send err: ' + (e.message || e)); }
   },
 });
 
@@ -38,6 +45,7 @@ try {
   coDoing = await session.createCoDoingClient({
     activityTitle: 'Who presents today?',
     onCoDoingStateChanged({ bytes }) {
+      recv++; dbg();
       const s = JSON.parse(dec.decode(bytes));
       if (s.id === lastId) return;
       lastId = s.id;
@@ -45,8 +53,10 @@ try {
       wheel.play(s, Math.abs(Date.now() - s.at) < 15000);
     },
   });
+  dbg('connected');
 } catch (e) {
   console.warn('Not running inside Meet, spins stay local.', e);
+  dbg('off: ' + (e?.message || e));
 }
 </script>
 </body>
