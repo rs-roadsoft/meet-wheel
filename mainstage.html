@@ -39,9 +39,12 @@ const wheel = createWheel({
   },
 });
 
+let step = 'session';
 try {
   const session = await meet.addon.createAddonSession({ cloudProjectNumber: CLOUD_PROJECT_NUMBER });
+  step = 'mainstage';
   await session.createMainStageClient();
+  step = 'codoing';
   coDoing = await session.createCoDoingClient({
     activityTitle: 'Who presents today?',
     onCoDoingStateChanged({ bytes }) {
@@ -56,7 +59,7 @@ try {
   dbg('connected');
 } catch (e) {
   console.warn('Not running inside Meet, spins stay local.', e);
-  dbg('off: ' + (e?.message || e));
+  dbg('off@' + step + ': ' + (e?.message || e));
 }
 </script>
 </body>
