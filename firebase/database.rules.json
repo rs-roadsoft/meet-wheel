@@ -1,0 +1,12 @@
+{
+  "rules": {
+    "spins": {
+      "$meeting": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.hasChildren(['id','pick','jitter','turns','dur','at']) && newData.child('id').isString() && newData.child('id').val().length < 64 && newData.child('pick').isNumber() && newData.child('pick').val() >= 0 && newData.child('pick').val() < 50 && newData.child('jitter').isNumber() && newData.child('turns').isNumber() && newData.child('dur').isNumber() && newData.child('dur').val() < 20000 && newData.child('at').isNumber()",
+        "$other": { ".validate": "$other.matches(/^(id|pick|jitter|turns|dur|at)$/)" }
+      }
+    }
+  }
+}
