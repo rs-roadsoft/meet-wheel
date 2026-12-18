@@ -25,7 +25,14 @@ import { createWheel, randomSpin } from './wheel.js';
 // (Meet's own co-doing channel is not available to this add-on).
 let room = null, lastId = null, sent = 0, recv = 0, dbgState = 'init';
 const dbgEl = document.getElementById('dbg');
-const dbg = (st) => { if (st) dbgState = st; dbgEl.textContent = `sync: ${dbgState} · sent ${sent} · recv ${recv}`; };
+// Diagnostics line: shown only while sync has a problem (or always with Alt+D).
+let dbgForce = false;
+const dbg = (st) => {
+  if (st) dbgState = st;
+  dbgEl.textContent = `sync: ${dbgState} · sent ${sent} · recv ${recv}`;
+  dbgEl.hidden = !dbgForce && ['init', 'live', 'local'].some(ok => dbgState.startsWith(ok));
+};
+addEventListener('keydown', e => { if (e.altKey && e.code === 'KeyD') { dbgForce = !dbgForce; dbg(); } });
 dbg();
 
 const wheel = createWheel({

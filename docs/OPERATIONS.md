@@ -17,7 +17,8 @@ Meet main stage (mainstage.html), one per participant
 - A spin is deterministic: every client gets the same `{pick, jitter, turns, dur}` and lands on the same segment.
 - A late joiner receives the last spin. If it is older than 15 s it is shown without animation.
 - Outside Meet (plain browser) the page falls back to local spins.
-- The small grey line at the bottom of the main stage is sync diagnostics: `sync: live · sent N · recv N`.
+- Sync diagnostics (`sync: <state> · sent N · recv N`) appear as a grey line at the bottom of the main stage only when sync has a problem. **Alt+D** toggles it on demand.
+- Verified with 2 participants on 2026-12-18.
 
 ## Infrastructure
 
@@ -62,7 +63,7 @@ The rules allow anyone to read and write only `spins/{room}`, and only a spin-sh
 
 | Symptom | Cause / fix |
 |---|---|
-| Everyone sees their own wheel | Check the bottom line. `sent 0` means the write failed: look at the DB rules and the network. `recv 0` on the other side means they are not on the same meeting room, or EventSource is blocked |
+| Everyone sees their own wheel | Press Alt+D on the main stage and check the line. `sent 0` means the write failed: look at the DB rules and the network. `recv 0` on the other side means they are not on the same meeting room, or EventSource is blocked |
 | `Meet Add-on SDK error: An unexpected error has occurred` at `createCoDoingClient` | Meet's built-in CoDoing API does not work for this add-on. This is why sync goes through Firebase. Don't switch back without testing with 2+ people |
 | "Join activity" button is greyed out | That participant is screen sharing. Stop presenting first |
 | Changes are not visible in Meet | Pages/browser cache. The side panel adds `?v=timestamp` to the main stage URL. Reopen the side panel |
